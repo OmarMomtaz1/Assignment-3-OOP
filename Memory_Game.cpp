@@ -37,7 +37,7 @@ bool MemoryBoard::is_win(const bgf::Player<char>& player) const {
     }
 
     return (board[0][0] == s && board[1][1] == s && board[2][2] == s) ||    // القُطر الرئيسي
-        (board[0][2] == s && board[1][1] == s && board[2][0] == s);      // القُطر التاني
+           (board[0][2] == s && board[1][1] == s && board[2][0] == s);      // القُطر التاني
 }
 
 // تعادل = اللوح اتملى (9 حركات) واللاعب اللي لسه لاعب مكسبش
@@ -86,18 +86,12 @@ array<shared_ptr<bgf::Player<char>>, 2> MemoryConsoleUI::setup_players() {
         string name = prompt_player_name(label);
         bgf::PlayerType type = prompt_player_type(label);
 
-        switch (type) {
-        case bgf::PlayerType::RANDOM:
-            return make_shared<bgf::RandomPlayer<char>>(name, symbol);
-        case bgf::PlayerType::AI:
-            // الـ Smart AI لسه مش متنفذ (هيتعمل في Part 2)، فبنستخدم لاعب عشوائي مؤقتًا
-            cout << "Smart AI is not available for this game yet. Using Random Computer.\n";
-            return make_shared<bgf::RandomPlayer<char>>(name, symbol);
-        case bgf::PlayerType::HUMAN:
-        default:
+        if (type == bgf::PlayerType::HUMAN) {
             return make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
         }
-        };
+
+        return make_shared<bgf::RandomPlayer<char>>(name, symbol);
+    };
 
     return {
         create_player("Player X", 'X'),
@@ -118,4 +112,19 @@ optional<bgf::Move<char>> MemoryConsoleUI::get_human_move(const bgf::Player<char
     }
 
     return bgf::Move<char>(x, y, player.get_symbol());
+}
+
+// بتخفي نسخة الـ ConsoleUI الأصلية وبتعرض Human و Random Computer بس
+bgf::PlayerType MemoryConsoleUI::prompt_player_type(const string& label) {
+    cout << "Choose " << label << " type:\n"
+        << "1. Human\n"
+        << "2. Random Computer\n> ";
+
+    int choice = 1;
+    while (!(cin >> choice) || choice < 1 || choice > 2) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid choice. Enter 1 or 2: ";
+    }
+    return choice == 2 ? bgf::PlayerType::RANDOM : bgf::PlayerType::HUMAN;
 }

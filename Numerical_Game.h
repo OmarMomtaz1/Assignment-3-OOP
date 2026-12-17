@@ -42,4 +42,8 @@ public:
 
     std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
     std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
+
+private:
+    // نسخة خاصة باللعبة دي من السؤال عن نوع اللاعب (من غير خيار Smart AI)
+    bgf::PlayerType prompt_player_type(const std::string& label);
 };

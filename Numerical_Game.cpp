@@ -103,10 +103,6 @@ array<shared_ptr<bgf::Player<char>>, 2> NumericalConsoleUI::setup_players() {
             return make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
         }
 
-        // الـ Smart AI لسه مش متنفذ (هيتعمل في Part 2)، فبنستخدم لاعب عشوائي مؤقتًا
-        if (type == bgf::PlayerType::AI) {
-            cout << "Smart AI is not available for this game yet. Using Random Computer.\n";
-        }
         return make_shared<bgf::RandomPlayer<char>>(name, symbol);
     };
 
@@ -130,4 +126,19 @@ optional<bgf::Move<char>> NumericalConsoleUI::get_human_move(const bgf::Player<c
     }
 
     return bgf::Move<char>(x, y, static_cast<char>('0' + number));
+}
+
+// بتخفي نسخة الـ ConsoleUI الأصلية وبتعرض Human و Random Computer بس
+bgf::PlayerType NumericalConsoleUI::prompt_player_type(const string& label) {
+    cout << "Choose " << label << " type:\n"
+        << "1. Human\n"
+        << "2. Random Computer\n> ";
+
+    int choice = 1;
+    while (!(cin >> choice) || choice < 1 || choice > 2) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid choice. Enter 1 or 2: ";
+    }
+    return choice == 2 ? bgf::PlayerType::RANDOM : bgf::PlayerType::HUMAN;
 }
